@@ -2,6 +2,18 @@
   "version": 1,
   "entries": [
     {
+      "kind": "notes",
+      "slug": "orval-zod-enum-reuse",
+      "href": "/notes/orval-zod-enum-reuse/",
+      "file": "notes/orval-zod-enum-reuse.md",
+      "sha256": "b03803eb77ff2f18ed5ac21b9f632089bfdbd9e26d292fe14b5d294028108779",
+      "publish": true,
+      "title": "Orval이 같은 enum을 두 번 만들길래",
+      "date": "2026-12-06",
+      "tags": [],
+      "summary": "사내 API 생성기가 만든 Zod 파일에서 같은 enum이 두 번 선언됐다. Response 쪽에서는 이미 선언된 를 쓰고 있었는데, request 쿼리 쪽에서는 같은 enum을 인라인으로 한 번 더 선언했다.OpenAPI를 다시 보니 응답과 쿼리 둘 다 를 가리킨다. 도 켜 둔 상태였다. Orval 옵션 문서의 참조 대"
+    },
+    {
       "kind": "posts",
       "slug": "chunk-load-error",
       "href": "/posts/chunk-load-error/",
@@ -531,6 +543,11 @@
       "file": "150205884d479a2fe1036c07cac33305f3a125a8fe16e209a4760948ef37596d.png",
       "sha256": "150205884d479a2fe1036c07cac33305f3a125a8fe16e209a4760948ef37596d",
       "size": 319058
+    },
+    {
+      "file": "16d7cf739741ba1de503de9dd916ef68889094dc18704a3a3be60ebf7c8e43cf.svg",
+      "sha256": "16d7cf739741ba1de503de9dd916ef68889094dc18704a3a3be60ebf7c8e43cf",
+      "size": 22143
     },
     {
       "file": "187ad0334cff9b0e8a5c64957381c6631f0b7b77684a7ad50eceb84e5457aa74.png",
@@ -1771,6 +1788,11 @@
       "file": "fa071760a1bb77f1762fdbfd41b056d9eff01a638e8519f701e8f17d0d08c12f.png",
       "sha256": "fa071760a1bb77f1762fdbfd41b056d9eff01a638e8519f701e8f17d0d08c12f",
       "size": 330421
+    },
+    {
+      "file": "fa19cf95af4dbeab8e1ecb5d75c43c5240f0353ae43242894aad6432828c45c2.svg",
+      "sha256": "fa19cf95af4dbeab8e1ecb5d75c43c5240f0353ae43242894aad6432828c45c2",
+      "size": 27654
     },
     {
       "file": "fa93864dda0726ed94928ab7fca8e7a489407211520b70e287dec66b69ae582f.png",
