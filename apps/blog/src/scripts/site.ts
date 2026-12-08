@@ -34,7 +34,7 @@ function bindSearch(signal: AbortSignal) {
   const tit = document.querySelector('[data-tit-archive]');
   const tagButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-tit-tag]')];
   const knownTags = new Set(tagButtons.map(button => button.dataset.titTag || '').filter(Boolean));
-  const months = [...document.querySelectorAll<HTMLElement>('[data-tit-month]')];
+  const dateGroups = [...document.querySelectorAll<HTMLElement>('[data-tit-month], [data-archive-year]')];
   const tagsByCard = new Map(cards.map(card => {
     let tags: string[] = [];
     try {
@@ -65,7 +65,7 @@ function bindSearch(signal: AbortSignal) {
       card.hidden = !textMatches || !tagMatches;
       if (!card.hidden) count++;
     });
-    months.forEach(month => { month.hidden = ![...month.querySelectorAll<HTMLElement>('[data-post-card]')].some(card => !card.hidden); });
+    dateGroups.forEach(group => { group.hidden = !group.querySelector('[data-post-card]:not([hidden])'); });
     tagButtons.forEach(button => button.setAttribute('aria-pressed', String((button.dataset.titTag || '') === selectedTag)));
     const countElement = document.querySelector('[data-result-count]');
     if (countElement) countElement.textContent = String(count);

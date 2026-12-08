@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLabels, getPublishedPosts } from '../lib/posts';
+import { ui } from '../lib/ui-classes';
+
+interface Props { kind: 'tags' | 'series'; }
+const { kind } = Astro.props;
+const isTags = kind === 'tags';
+const title = isTags ? '태그' : '시리즈';
+const description = isTags ? '주제별로 글과 메모를 찾아보세요.' : '이어지는 기록을 모았습니다.';
+const emptyMessage = isTags ? '아직 등록된 태그가 없습니다.' : '아직 공개된 시리즈가 없습니다.';
+const labels = getLabels(await getPublishedPosts(), kind);
+---
+<BaseLayout title={title} description={description}>
+  <section aria-labelledby="label-index-heading">
+    <header class={ui.archiveIntro}>
+      <div class={ui.sectionHeading}>
+        <h1 class={ui.archiveTitle} id="label-index-heading">{title}</h1>
+        {labels.length > 0 && <p class={ui.sectionMeta}>{labels.length}개의 {title}</p>}
+      </div>
+    </header>
+    {labels.length > 0 ? (
+      <ul class:list={['label-index-list', isTags && 'label-index-list--tags']} role="list">
+        {labels.map(label => (
+          <li class="label-index-row">
+            <a class="label-index-link" href={`/${kind}/${encodeURIComponent(label.slug)}/`}>
+              <span class="label-index-name">{isTags && '#'}{label.name}</span>
+              <span class="label-index-count">{label.posts.length}개</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : <p class:list={[ui.emptyState, 'label-index-empty']}>{emptyMessage}</p>}
+  </section>
+</BaseLayout>
+
+<style>
+  .label-index-list {
+    display: grid;
+    column-gap: 2rem;
+    margin: 0;
+    padding: 0;
+    border-block-start: 1px solid var(--color-line);
+    list-style: none;
+  }
+
+  .label-index-row {
+    min-inline-size: 0;
+    border-block-end: 1px solid var(--color-line);
+  }
+
+  .label-index-link {
+    display: grid;
+    min-block-size: 44px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-block: 0.7rem;
+    color: var(--color-ink);
+    line-height: 1.55;
+  }
+
+  .label-index-name {
+    font-weight: 600;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .label-index-link:is(:hover, :focus-visible) .label-index-name {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .label-index-count {
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .label-index-empty {
+    border-block-start: 1px solid var(--color-line);
+    padding-block-start: 1.5rem;
+  }
+
+  @media (min-width: 641px) {
+    .label-index-list--tags {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -6,4 +6,4 @@ export async function getStaticPaths() {
 }
 const { tag } = Astro.props;
 ---
-<Archive posts={tag.posts} title={`#${tag.name}`} description={`${tag.name}에 관한 글과 메모입니다.`} searchTarget={`/tags/${encodeURIComponent(tag.slug)}/`} showCategory />
+<Archive posts={tag.posts} title={`#${tag.name}`} description={`${tag.name}에 관한 글과 메모입니다.`} searchTarget={`/tags/${encodeURIComponent(tag.slug)}/`} />

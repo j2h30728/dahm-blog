@@ -21,6 +21,7 @@ let server;
 let dev;
 let devLog = '';
 const longTag = '공백과쉼표없이아주길게이어지는태그'.repeat(6);
+const sampleSeries = '작업 기록';
 const screenshots = process.env.BROWSER_ARTIFACT_DIR || path.join(root, '.playwright-mcp/tit');
 
 function tagButton(page, tag) { return page.locator(`button[data-tit-tag=${JSON.stringify(tag)}]`); }
@@ -62,10 +63,17 @@ async function verifyTitBrowser(page, url) {
   const listing = await page.locator('main').innerText();
   assert(!listing.includes('TIT_LIST_SUMMARY_HIDDEN'), 'TIT rows must not display summaries');
   assert(!listing.includes('PUBLIC_NOTE_BODY_SENTINEL'), 'TIT rows must not display note bodies');
-  assert.match(await page.locator('[data-href="/notes/month-boundary/"]').innerText(), /12\.01/);
+  const boundaryDate = page.locator('[data-href="/notes/month-boundary/"] time');
+  assert.equal(await boundaryDate.innerText(), '1일');
+  assert.equal(await boundaryDate.getAttribute('aria-label'), '2026년 12월 1일');
   assert.match(await page.locator('[data-tit-month="2025-11"]').innerText(), /2025/);
   assert.match(await page.locator('[data-tit-month="2026-11"]').innerText(), /2026/);
-  assert.deepEqual(JSON.parse(await page.locator('[data-href="/notes/untagged-note/"]').getAttribute('data-tags')), []);
+  const taggedNote = page.locator('[data-href="/notes/fixture-note/"]');
+  assert.equal(await taggedNote.getByRole('heading', { level: 3, name: 'Fixture public note' }).getByRole('link').getAttribute('href'), '/notes/fixture-note/');
+  assert.deepEqual(await taggedNote.getByRole('list', { name: '태그' }).getByRole('listitem').allTextContents(), ['#topic-fixture', '#React, hooks', '#태그 공백 포함', `#${longTag}`]);
+  const untaggedNote = page.locator('[data-href="/notes/untagged-note/"]');
+  assert.deepEqual(JSON.parse(await untaggedNote.getAttribute('data-tags')), []);
+  assert.equal(await untaggedNote.getByRole('list', { name: '태그' }).count(), 0);
 
   // Exact matching: a comma in a tag is content, not a list separator.
   await page.evaluate(() => history.replaceState({ ...history.state, titTestMarker: 'preserved' }, '', location.href));
@@ -160,6 +168,9 @@ async function assertPostState(page, slugs, { category = 'all', query = '', path
     return JSON.stringify(visible) === JSON.stringify(slugs.map(slug => `/posts/${slug}/`));
   }, () => `Post rows do not match ${JSON.stringify(slugs)} at ${page.url()}`);
   await settlePage(page);
+  const fixtureYears = { 'fixture-post': '2026', 'fixture-life': '2025' };
+  const visibleYears = await page.locator('[data-archive-year]:visible').evaluateAll(groups => groups.map(group => group.dataset.archiveYear));
+  assert.deepEqual(visibleYears, [...new Set(slugs.map(slug => fixtureYears[slug]))]);
   assert.equal(Number(await page.locator('[data-result-count]').textContent()), slugs.length);
   assert.equal(await page.locator('[data-post-category][aria-current="page"]').getAttribute('data-post-category'), category);
   assert.equal(await page.locator('nav[aria-label="주 메뉴"] a[aria-current="page"]').getAttribute('href'), '/posts/');
@@ -250,6 +261,49 @@ async function verifyPostCategories(page, url) {
   }
 }
 
+async function verifyTaxonomyPages(page, url) {
+  await page.goto(url + '/tags/', { waitUntil: 'networkidle' });
+  const sharedTag = page.locator('main a[href="/tags/archive-demo/"]');
+  assert.equal(await sharedTag.locator('.label-index-count').innerText(), '3개');
+  await sharedTag.click();
+  await page.waitForURL('**/tags/archive-demo/');
+  await settlePage(page);
+  assert.deepEqual(await page.locator('[data-archive-year]').evaluateAll(groups => groups.map(group => group.dataset.archiveYear)), ['2026', '2025']);
+  assert.deepEqual(await page.locator('[data-post-card] .archive-timeline-category').allTextContents(), ['기술', '메모', '일상']);
+  await searchTit(page, 'published');
+  assert.deepEqual(await page.locator('[data-archive-year]:visible').evaluateAll(groups => groups.map(group => group.dataset.archiveYear)), ['2026']);
+  assert.equal(await page.locator('[data-post-card]:visible').count(), 1);
+
+  const seriesPath = `/series/${encodeURIComponent('작업-기록')}/`;
+  const expectedOrder = ['/posts/fixture-life/', '/posts/fixture-post/', '/notes/previous-year/', '/notes/january-note/'];
+  for (const theme of ['light', 'dark']) {
+    for (const viewport of [{ name: 'desktop', width: 1440, height: 960 }, { name: 'mobile', width: 390, height: 844 }]) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.goto(url + '/series/', { waitUntil: 'networkidle' });
+      if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('[data-theme-toggle]').click();
+      await page.waitForFunction(value => document.documentElement.dataset.theme === value, theme);
+      const seriesLink = page.locator(`main a[href="${seriesPath}"]`);
+      assert.equal(await seriesLink.locator('.label-index-name').innerText(), sampleSeries);
+      assert.equal(await seriesLink.locator('.label-index-count').innerText(), '4개');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await page.mouse.move(4, 90);
+      await page.screenshot({ path: path.join(screenshots, `series-index-example-${viewport.name}-${theme}.png`), animations: 'disabled' });
+
+      await seriesLink.click();
+      await page.waitForURL(address => address.pathname === seriesPath);
+      await settlePage(page);
+      assert.equal(await page.locator('[data-post-list] > ol').count(), 1);
+      assert.deepEqual(await page.locator('[data-post-card]').evaluateAll(rows => rows.map(row => row.dataset.href)), expectedOrder);
+      assert.deepEqual(await page.locator('[data-post-card] .archive-timeline-date-year').allTextContents(), ['2025', '2026', '2025', '2026']);
+      assert.equal(await page.locator('[data-post-list] h2').count(), expectedOrder.length);
+      assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await page.mouse.move(4, 90);
+      await page.screenshot({ path: path.join(screenshots, `series-detail-example-${viewport.name}-${theme}.png`), animations: 'disabled' });
+    }
+  }
+}
+
 async function waitFor(check, message) {
   const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
@@ -329,16 +383,16 @@ try {
   await fs.writeFile(path.join(sourceDir, 'assets/public.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jdxkAAAAASUVORK5CYII=', 'base64'));
   await fs.writeFile(path.join(sourceDir, 'assets/note.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="80"><rect width="160" height="80" fill="green"/></svg>');
   await fs.writeFile(path.join(sourceDir, 'assets/private.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><text>PRIVATE_ATTACHMENT_SENTINEL</text></svg>');
-  const publicPost = `---\ntitle: Fixture published post\npublish: true\ndate: 2026-11-12\nslug: fixture-post\nsection: 기술\ntags: [fixture]\n---\n\n# Published article\n\nPUBLIC_POST_BODY_SENTINEL\n\n![[blog/assets/public.png|120]]\n\n[[notes/public-note|Open public note]]\n\n[[notes/private-note|Private reference label]]\n`;
-  const lifePost = `---\ntitle: Fixture life post\npublish: true\ndate: 2026-11-11\nslug: fixture-life\nsection: 일상\ntags: [fixture]\n---\n\nPUBLIC_LIFE_BODY_SENTINEL\n`;
+  const publicPost = `---\ntitle: Fixture published post\npublish: true\ndate: 2026-11-12\nslug: fixture-post\nsection: 기술\ntags: [fixture, archive-demo]\nseries: ${sampleSeries}\nseriesOrder: 2\n---\n\n# Published article\n\nPUBLIC_POST_BODY_SENTINEL\n\n![[blog/assets/public.png|120]]\n\n[[notes/public-note|Open public note]]\n\n[[notes/private-note|Private reference label]]\n`;
+  const lifePost = `---\ntitle: Fixture life post\npublish: true\ndate: 2025-11-11\nslug: fixture-life\nsection: 일상\ntags: [fixture, archive-demo]\nseries: ${sampleSeries}\nseriesOrder: 1\n---\n\nPUBLIC_LIFE_BODY_SENTINEL\n`;
   const publicNote = `---\ntitle: Fixture public note\npublish: true\ndate: 2026-11-12\nslug: fixture-note\ntags: ${JSON.stringify(['topic-fixture', 'React, hooks', '태그 공백 포함', longTag])}\n---\n\nPUBLIC_NOTE_BODY_SENTINEL\n\n![[blog/assets/note.svg|160x80]]\n`;
   const extraNotes = [
     { slug: 'month-boundary', title: '한국 시간 월 경계 기록', date: '2026-11-30T16:30:00Z', tags: ['boundary'] },
     { slug: 'filter-note', title: 'Fixture filtering note', date: '2026-11-08', tags: ['topic-fixture', 'React'] },
     { slug: 'untagged-note', title: '태그가 없는 기록과 모바일에서 자연스럽게 줄바꿈되어야 하는 아주 긴 제목 '.repeat(4).trim(), date: '2026-11-05', tags: [] },
-    { slug: 'january-note', title: '겨울 코드 조각', date: '2026-01-01', tags: ['태그 공백 포함'] },
-    { slug: 'previous-year', title: '작년 회고 메모', date: '2025-11-12', tags: ['React, hooks'] },
-  ].map(note => ({ ...note, source: `---\ntitle: ${JSON.stringify(note.title)}\npublish: true\ndate: ${note.date}\nslug: ${note.slug}\ntags: ${JSON.stringify(note.tags)}\nsummary: TIT_LIST_SUMMARY_HIDDEN_${note.slug}\n---\n\nTIT_BODY_${note.slug}\n` }));
+    { slug: 'january-note', title: '겨울 코드 조각', date: '2026-01-01', tags: ['태그 공백 포함'], series: sampleSeries },
+    { slug: 'previous-year', title: '작년 회고 메모', date: '2025-11-12', tags: ['React, hooks', 'archive-demo'], series: sampleSeries },
+  ].map(note => ({ ...note, source: `---\ntitle: ${JSON.stringify(note.title)}\npublish: true\ndate: ${note.date}\nslug: ${note.slug}\ntags: ${JSON.stringify(note.tags)}\n${note.series ? `series: ${note.series}\n` : ''}summary: TIT_LIST_SUMMARY_HIDDEN_${note.slug}\n---\n\nTIT_BODY_${note.slug}\n` }));
   const privateNote = `---\ntitle: PRIVATE_NOTE_TITLE_SENTINEL\npublish: false\nslug: private-note\n---\n\nPRIVATE_NOTE_BODY_SENTINEL\n\n![[blog/assets/private.svg]]\n`;
   await fs.writeFile(path.join(sourceDir, 'posts/public-post.md'), publicPost);
   await fs.writeFile(path.join(sourceDir, 'posts/life-post.md'), lifePost);
@@ -367,6 +421,7 @@ try {
   page.on('pageerror', error => browserErrors.push(error.message));
   await verifyTitBrowser(page, server.url);
   await verifyPostCategories(page, server.url);
+  await verifyTaxonomyPages(page, server.url);
   await page.goto(server.url + '/notes/', { waitUntil: 'networkidle' });
   await page.locator('[data-search-toggle]').click();
   await page.locator('#site-search').fill('Fixture public note');
@@ -398,7 +453,7 @@ try {
   await waitFor(async () => (await (await fetch(devUrl + '/notes/fixture-note/')).text()).includes('PUBLIC_NOTE_BODY_SENTINEL'), 'Astro dev note detail did not update');
   await fs.writeFile(path.join(sourceDir, 'notes/public-note.md'), publicNote.replace('publish: true', 'publish: false'));
   await waitFor(async () => !(await (await fetch(devUrl + '/notes/')).text()).includes('Fixture public note'), 'Astro dev did not remove unpublished note');
-  console.log(JSON.stringify({ publicNote: 'listing/detail/search/RSS/sitemap passed', memo: 'KST month/year grouping, exact tags + query AND, counts/empty months/aria, URL/reload/history/detail/ClientRouter re-entry, keyboard/mobile/dark passed', postCategories: 'posts-only home/all, tech/life tabs and counts, query preservation, clear/current scope, history/reload/detail/legacy redirect and desktop/mobile/dark passed', screenshots, noteDimensions: '160x80 passed', privateContent: 'excluded', unpublish: 'route/search/RSS/sitemap/assets pruned', devCollectionUpdates: 'empty → published → private passed', source: 'isolated fixture; real vault untouched' }));
+  console.log(JSON.stringify({ publicNote: 'listing/detail/search/RSS/sitemap passed', memo: 'KST month/year grouping, exact tags + query AND, counts/empty months/aria, URL/reload/history/detail/ClientRouter re-entry, keyboard/mobile/dark passed', postCategories: 'posts-only home/all, tech/life tabs and counts, query preservation, clear/current scope, history/reload/detail/legacy redirect and desktop/mobile/dark passed', taxonomy: 'tag counts, mixed entries, filtered years, ordered series and desktop/mobile/dark passed', screenshots, noteDimensions: '160x80 passed', privateContent: 'excluded', unpublish: 'route/search/RSS/sitemap/assets pruned', devCollectionUpdates: 'empty → published → private passed', source: 'isolated fixture; real vault untouched' }));
 } finally {
   if (dev?.pid) {
     try { process.kill(-dev.pid, 'SIGTERM'); } catch { /* Already exited. */ }

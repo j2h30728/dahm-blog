@@ -77,11 +77,8 @@ export const ui = {
     "grid grid-cols-[220px_minmax(0,1fr)] items-start gap-6 my-7 mb-11 max-[860px]:grid-cols-1",
   sectionTitle:
     "m-0 text-[clamp(1.375rem,2.4vw,1.75rem)] font-bold leading-[1.4]",
-  tagList: "flex flex-wrap gap-2",
   tagPill:
     "interaction-overlay tag inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-transparent bg-soft px-3 py-2 text-[0.875rem] font-medium leading-[1.4] text-accent-ink transition-colors duration-[160ms] hover:no-underline",
-  tagCount:
-    "text-[0.8125rem] text-muted-strong",
   pageSection: "scroll-mt-28",
   archive: "w-full",
   archiveIntro: "mb-7",
@@ -102,38 +99,6 @@ export const ui = {
     "sr-only",
   emptyState:
     "py-12 text-[0.95rem] text-muted",
-  seriesList:
-    "border-y border-line",
-  seriesCard:
-    "border-b border-line last:border-b-0",
-  seriesCardLink:
-    "interaction-overlay -mx-4 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 rounded-[var(--radius-md)] px-4 py-[var(--space-5)] text-inherit transition-colors duration-[180ms] hover:no-underline max-[640px]:grid-cols-1 max-[640px]:gap-3 max-[640px]:py-[var(--space-4)]",
-  seriesBody:
-    "min-w-0",
-  seriesTopline:
-    "mb-3 text-[0.875rem] font-medium tracking-[0] text-muted",
-  seriesTitle:
-    "mb-3 mt-0 text-[clamp(1.25rem,2vw,1.5rem)] font-bold leading-[1.4] text-accent-ink text-balance",
-  seriesPreviewList:
-    "flex flex-wrap gap-2",
-  seriesPreviewItem:
-    "rounded-[var(--radius-pill)] border border-card-border px-3 py-2 text-[0.875rem] leading-[1.4] text-muted-strong",
-  seriesAction:
-    "whitespace-nowrap pt-1 text-[0.875rem] font-medium tracking-[0] text-muted max-[640px]:pt-0",
-
-  postList: "post-list space-y-[2rem] max-[640px]:space-y-[1.75rem]",
-  postCard:
-    "post-item",
-  postCardLink:
-    "post-link block rounded-[var(--radius-xs)] text-inherit hover:text-inherit hover:no-underline",
-  postMeta: "post-meta mb-1 flex flex-wrap items-baseline gap-x-2 text-[length:var(--type-list-meta)] leading-[1.6] text-muted-strong",
-  postDate: "block tabular-nums",
-  postCategory: "text-muted-strong",
-  postTitle:
-    "post-title mb-1.5 mt-0 text-[length:var(--type-list-title)] font-bold leading-[1.45] tracking-[-0.015em] text-accent break-keep wrap-anywhere text-pretty",
-  postDescription:
-    "m-0 line-clamp-2 text-[0.9375rem] leading-[1.75] text-ink-soft",
-
   articleHeader:
     "mb-12 max-[640px]:mb-9",
   articleTitle:

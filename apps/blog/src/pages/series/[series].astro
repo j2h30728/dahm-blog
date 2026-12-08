@@ -7,4 +7,4 @@ export async function getStaticPaths() {
 const { series } = Astro.props;
 const posts = [...series.posts].sort((a, b) => (a.seriesOrder ?? Number.MAX_SAFE_INTEGER) - (b.seriesOrder ?? Number.MAX_SAFE_INTEGER) || Date.parse(a.date) - Date.parse(b.date));
 ---
-<Archive posts={posts} title={series.name} description="순서대로 이어지는 기록입니다." searchTarget={`/series/${encodeURIComponent(series.slug)}/`} showCategory />
+<Archive posts={posts} title={series.name} description="순서대로 이어지는 기록입니다." searchTarget={`/series/${encodeURIComponent(series.slug)}/`} ordered />

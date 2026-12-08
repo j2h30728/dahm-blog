@@ -62,18 +62,22 @@ test('memo archive keeps monthly groups on the notes URL and supports an empty c
   for (const entry of notes) assert.ok(html.includes(escape(entry.title)));
 });
 
-test('posts, tech and life preserve their URLs and show public-post category counts', async () => {
+test('posts, tech and life show yearly groups and public-post category counts', async () => {
   const posts = manifest.entries.filter(entry => entry.kind === 'posts');
-  const counts = { all: posts.length, tech: posts.filter(entry => entry.section !== '일상').length, life: posts.filter(entry => entry.section === '일상').length };
+  const postsByCategory = { all: posts, tech: posts.filter(entry => entry.section !== '일상'), life: posts.filter(entry => entry.section === '일상') };
+  const year = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Seoul' });
   for (const [category, pathname] of [['all', '/posts/'], ['tech', '/tech/'], ['life', '/life/']]) {
     const html = await htmlFor(pathname);
-    assert.equal((html.match(/data-post-card/g) ?? []).length, counts[category]);
+    const entries = postsByCategory[category];
+    assert.equal((html.match(/data-post-card/g) ?? []).length, entries.length);
+    const years = [...new Set(entries.map(entry => year.format(new Date(entry.date))))].sort().reverse();
+    assert.deepEqual([...html.matchAll(/data-archive-year="(\d+)"/g)].map(match => match[1]), years);
     assert.match(html, /<h1[^>]*>글<\/h1>/);
     assert.match(html, /aria-label="글 분류"/);
     const selected = [...html.matchAll(/<a\b[^>]*data-post-category="([^"]+)"[^>]*>/g)].filter(match => match[0].includes('aria-current="page"'));
     assert.deepEqual(selected.map(match => match[1]), [category]);
-    for (const [name, count] of Object.entries(counts)) {
-      assert.match(html, new RegExp(`data-category-count="${name}"[^>]*>${count}<`));
+    for (const [name, categoryPosts] of Object.entries(postsByCategory)) {
+      assert.match(html, new RegExp(`data-category-count="${name}"[^>]*>${categoryPosts.length}<`));
     }
   }
 });

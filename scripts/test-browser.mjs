@@ -16,15 +16,22 @@ await context.route('https://giscus.app/**', route => route.abort());
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
+
 try {
   await page.goto(server.url, { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-theme-toggle]');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
   assert.deepEqual(await page.locator('nav[aria-label="주 메뉴"] a:not([data-brand])').allTextContents().then(values => values.map(v => v.trim())), ['글', '메모', '소개']);
+  const postEntries = manifest.entries.filter(entry => entry.kind === 'posts');
+  const yearFormatter = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Seoul' });
+  const expectedYears = [...new Set(postEntries.map(entry => yearFormatter.format(new Date(entry.date))))].sort().reverse();
+  const visibleYears = page.locator('[data-archive-year]:visible');
+  assert.deepEqual(await visibleYears.locator('h2').allTextContents(), expectedYears);
   await page.screenshot({ path: path.join(artifacts, 'home-desktop.png') });
 
   await page.locator('[data-theme-toggle]').click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+  await page.screenshot({ path: path.join(artifacts, 'home-desktop-dark.png') });
   const origin = await page.evaluate(() => performance.timeOrigin);
   await page.locator('nav[aria-label="주 메뉴"] a[href="/notes/"]').click();
   await page.waitForURL('**/notes/');
@@ -38,7 +45,16 @@ try {
   await page.waitForURL(server.url + '/');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
 
-  const entry = manifest.entries.find(item => item.kind === 'posts');
+  const tag = page.locator('[data-archive-year] a[href^="/tags/"]').first();
+  if (await tag.count()) {
+    const tagHref = await tag.getAttribute('href');
+    await tag.click();
+    await page.waitForURL(url => url.pathname === tagHref);
+    await page.locator('[data-brand]').click();
+    await page.waitForURL(server.url + '/');
+  }
+
+  const entry = postEntries[0];
   if (entry) {
     await page.locator('[data-search-toggle]').click();
     const search = page.locator('#site-search');
@@ -46,6 +62,19 @@ try {
     await search.press('Enter');
     await page.waitForTimeout(350);
     assert.match(await page.locator('main').innerText(), new RegExp(entry.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    for (const year of await visibleYears.all()) assert.ok(await year.locator('[data-post-card]:visible').count());
+
+    await search.fill('no-year-matches-39da7be4');
+    await page.getByText('검색 결과가 없습니다.').waitFor();
+    assert.equal(await visibleYears.count(), 0);
+    await page.locator('[data-search-clear]').click();
+    assert.deepEqual(await visibleYears.locator('h2').allTextContents(), expectedYears);
+
+    await page.locator('[data-search-toggle]').click();
+    await search.fill(entry.title);
+    await page.locator('[data-post-category="tech"]').click();
+    await page.waitForURL(url => url.pathname === '/tech/' && url.searchParams.get('q') === entry.title);
+
     await page.goto(server.url + entry.href, { waitUntil: 'networkidle' });
     assert.match(await page.locator('h1').innerText(), new RegExp(entry.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   }

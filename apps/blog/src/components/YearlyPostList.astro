@@ -1,0 +1,22 @@
+---
+import PostList from './PostList.astro';
+import type { Post } from '../lib/posts';
+import { getTitDateParts } from '../lib/tit';
+
+interface Props { posts: Post[]; }
+const { posts } = Astro.props;
+const years = new Map<string, Post[]>();
+
+for (const post of posts) {
+  const { year } = getTitDateParts(post.date);
+  const entries = years.get(year) ?? [];
+  entries.push(post);
+  years.set(year, entries);
+}
+---
+{[...years].map(([year, entries]) => (
+  <section class="archive-timeline-group" aria-labelledby={`archive-year-${year}`} data-archive-year={year}>
+    <h2 class="archive-timeline-heading" id={`archive-year-${year}`}>{year}</h2>
+    <PostList posts={entries} />
+  </section>
+))}
