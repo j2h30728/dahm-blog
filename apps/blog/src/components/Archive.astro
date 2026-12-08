@@ -7,7 +7,7 @@ import type { ArchiveScope } from '../lib/archive';
 import { ui } from '../lib/ui-classes';
 import type { Post } from '../lib/posts';
 interface Props { posts: Post[]; title: string; description?: string; active?: string; searchTarget?: string; ordered?: boolean; postCategory?: ArchiveScope; }
-const { posts, title, description = '', active = '', searchTarget = '/', ordered = false, postCategory } = Astro.props;
+const { posts, title, description, active = '', searchTarget = '/', ordered = false, postCategory } = Astro.props;
 ---
 <BaseLayout title={title} description={description} active={active} searchTarget={searchTarget}>
   <section class={ui.archive} aria-labelledby="archive-title" data-archive>

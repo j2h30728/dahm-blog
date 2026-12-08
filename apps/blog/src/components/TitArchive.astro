@@ -9,13 +9,12 @@ const { posts } = Astro.props;
 const months = groupTitEntries(posts);
 const tags = getTitTags(posts);
 ---
-<BaseLayout title="메모" description="배운 것과 떠오른 생각을 짧게 남깁니다." active="notes" searchTarget="/notes/">
+<BaseLayout title="메모" active="notes" searchTarget="/notes/">
   <section class="tit-archive" aria-labelledby="tit-title" data-tit-archive data-archive>
     <header class={ui.archiveIntro}>
       <div class={ui.sectionHeading}>
         <h1 class={ui.archiveTitle} id="tit-title">메모</h1>
       </div>
-      <p class={ui.archiveSubtitle}>배운 것과 떠오른 생각을 짧게 남깁니다.</p>
       <div class={ui.activeSearch} data-search-state hidden>
         <span class={ui.activeSearchLabel} data-search-label></span>
         <a class={ui.activeSearchClear} href="/notes/" data-search-clear>검색 해제</a>
