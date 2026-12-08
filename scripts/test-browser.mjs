@@ -17,6 +17,52 @@ const page = await context.newPage();
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 
+async function verifyScrollHeader() {
+  const header = page.locator('[data-site-header]');
+  const scrollTo = top => page.evaluate(async top => {
+    window.scrollTo({ top, behavior: 'instant' });
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }, top);
+  const waitForVisibility = hidden => page.waitForFunction(hidden => {
+    const header = document.querySelector('[data-site-header]');
+    if (!header) return false;
+    const { top, bottom } = header.getBoundingClientRect();
+    return hidden ? bottom < 0.5 : Math.abs(top) < 0.5 && bottom > 0;
+  }, hidden);
+
+  await scrollTo(0);
+  assert.equal(await header.evaluate(element => getComputedStyle(element).position), 'sticky');
+  assert.equal(await header.evaluate(element => element.getBoundingClientRect().top), 0);
+  const scrollRoom = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  const down = Math.min(240, scrollRoom);
+  if (down <= await header.evaluate(element => element.offsetHeight + 64)) return;
+
+  await scrollTo(down);
+  await waitForVisibility(true);
+  await scrollTo(down - 24);
+  await waitForVisibility(false);
+
+  const search = header.locator('[data-search-toggle]');
+  await search.click();
+  await header.locator('#site-search-form').waitFor();
+  await scrollTo(down);
+  assert.equal(await header.getAttribute('data-scroll-hidden'), null, 'Keep open search visible on scroll');
+  await waitForVisibility(false);
+  await search.click();
+  await search.evaluate(element => element.blur());
+
+  await scrollTo(0);
+  await scrollTo(down);
+  await waitForVisibility(true);
+  await page.locator('.skip-link').focus();
+  await page.keyboard.press('Tab');
+  await waitForVisibility(false);
+  const brand = header.locator('[data-brand]');
+  assert.ok(await brand.evaluate(element => element === document.activeElement));
+  await brand.evaluate(element => element.blur());
+  await scrollTo(0);
+}
+
 try {
   await page.goto(server.url, { waitUntil: 'networkidle' });
   await page.waitForSelector('[data-theme-toggle]');
@@ -28,6 +74,7 @@ try {
   const expectedYears = [...new Set(postEntries.map(entry => yearFormatter.format(new Date(entry.date))))].sort().reverse();
   const visibleYears = page.locator('[data-archive-year]:visible');
   assert.deepEqual(await visibleYears.locator('h2').allTextContents(), expectedYears);
+  await verifyScrollHeader();
   await page.screenshot({ path: path.join(artifacts, 'home-desktop.png') });
 
   await page.locator('[data-theme-toggle]').click();
@@ -121,6 +168,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(server.url, { waitUntil: 'networkidle' });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, 'Mobile home must not overflow');
+  await verifyScrollHeader();
   await page.locator('nav[aria-label="주 메뉴"] a[href="/notes/"]').click();
   await page.waitForURL('**/notes/');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, 'Mobile notes must not overflow');

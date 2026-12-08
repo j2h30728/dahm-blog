@@ -13,12 +13,40 @@ function initialize() {
   let index: SearchItem[] = [];
   try { index = JSON.parse(document.querySelector('#search-data')?.textContent || '[]'); } catch { /* Empty public index. */ }
   bindSearch(signal);
+  bindScrollHeader(signal);
   bindTheme(signal);
   bindImages(signal);
   bindCodeCopy(signal);
   bindToc(signal);
   bindPreviews(signal, index);
   bindComments();
+}
+
+function bindScrollHeader(signal: AbortSignal) {
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  if (!header) return;
+
+  const search = header.querySelector<HTMLFormElement>('#site-search-form');
+  const scrollTop = () => {
+    const limit = document.documentElement.scrollHeight - window.innerHeight;
+    return Math.max(0, Math.min(window.scrollY, limit));
+  };
+  const show = () => header.removeAttribute('data-scroll-hidden');
+  let lastScrollTop = scrollTop();
+
+  show();
+  header.addEventListener('focusin', show, { signal });
+  window.addEventListener('scroll', () => {
+    const top = scrollTop();
+    if (top <= header.offsetHeight || search?.hidden === false || header.querySelector(':focus-visible')) {
+      show();
+    } else {
+      const distance = top - lastScrollTop;
+      if (Math.abs(distance) < 4) return;
+      header.toggleAttribute('data-scroll-hidden', distance > 0);
+    }
+    lastScrollTop = top;
+  }, { passive: true, signal });
 }
 
 function bindSearch(signal: AbortSignal) {

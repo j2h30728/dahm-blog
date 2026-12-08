@@ -103,6 +103,19 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+[data-site-header] {
+  transition: transform 180ms ease-out;
+}
+
+[data-site-header][data-scroll-hidden]:not(:has(:focus-visible, #site-search-form:not([hidden]))) {
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+
+[data-site-header]:has(:focus-visible) {
+  transition: none;
+}
+
 @layer base {
   a {
     color: var(--color-accent);
