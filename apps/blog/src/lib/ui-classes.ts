@@ -13,7 +13,7 @@ export const ui = {
   navActions:
     "flex shrink-0 items-center justify-end gap-0.5",
   navLink:
-    "interaction-overlay relative shrink-0 rounded-[var(--radius-sm)] px-2 py-2 transition-colors duration-[160ms] after:absolute after:inset-x-2 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-[180ms] after:content-[''] hover:no-underline max-[640px]:px-1 max-[640px]:after:inset-x-1",
+    "interaction-overlay relative shrink-0 rounded-[var(--radius-sm)] px-2 py-2 transition-colors duration-[160ms] after:absolute after:inset-x-2 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-[180ms] after:content-[''] hover:no-underline max-[640px]:px-1 max-[640px]:after:inset-x-1",
   navLinkActive:
     "text-ink after:scale-x-100",
   navLinkInactive: "text-muted-strong",
@@ -40,25 +40,19 @@ export const ui = {
   footerLinks:
     "flex max-w-[520px] flex-wrap items-center justify-end gap-[var(--space-1)] max-[640px]:justify-start",
   footerLink:
-    "interaction-overlay rounded-[var(--radius-sm)] px-2.5 py-2 text-[0.875rem] font-medium tracking-[0] text-muted transition-colors duration-[160ms] hover:no-underline",
+    "interaction-overlay rounded-[var(--radius-sm)] px-2.5 py-2 text-[0.875rem] font-medium tracking-[0] text-muted transition-colors duration-[160ms] hover:text-accent hover:no-underline",
 
   homeIntro:
     "home-intro w-full scroll-mt-28",
   minWidthZero: "min-w-0",
-  tagline:
-    "tagline mb-3 block text-[0.875rem] font-medium text-muted",
   homeTitle:
     `page-title mb-5 mt-0 ${pageHeading}`,
-  pageTitle:
-    `page-title mb-3 mt-0 ${pageHeading}`,
   aboutCopy:
     "flex flex-col gap-[1.15em] text-[length:var(--type-body)] leading-[1.75] text-ink-soft break-keep wrap-anywhere [&_p]:m-0",
-  pageSubtitle:
-    "m-0 max-w-[720px] wrap-anywhere text-[clamp(1rem,2vw,1.18rem)] text-muted",
   homeSummary:
     "mt-6 flex flex-wrap items-center gap-x-5 gap-y-2",
   summaryPill:
-    "inline-flex min-h-11 items-center text-[0.875rem] text-accent underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent-ink",
+    "inline-flex min-h-11 items-center text-[0.875rem] text-accent underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-accent",
 
   latestStrip:
     "latest-strip relative grid grid-cols-[minmax(0,1fr)_auto] items-end gap-6 overflow-hidden border-b border-line py-[26px] max-[860px]:grid-cols-1",
@@ -67,18 +61,16 @@ export const ui = {
   latestTitle:
     "mb-2 mt-0 max-w-[760px] text-[clamp(1.375rem,2.4vw,1.75rem)] font-bold leading-[1.4] text-balance",
   latestLink:
-    "bg-[linear-gradient(var(--color-accent-ink),var(--color-accent-ink))] bg-[length:0%_2px] bg-left-bottom bg-no-repeat text-inherit transition-[color,background-size] duration-[240ms] ease-out-expo hover:bg-[length:100%_2px] hover:text-accent-ink",
+    "bg-[linear-gradient(var(--color-accent),var(--color-accent))] bg-[length:0%_2px] bg-left-bottom bg-no-repeat text-inherit transition-[color,background-size] duration-[240ms] ease-out-expo hover:bg-[length:100%_2px] hover:text-accent",
   latestDescription:
     "m-0 max-w-[760px] wrap-anywhere text-muted-strong",
   latestDate:
-    "whitespace-nowrap text-[0.88rem] font-[760] text-accent-ink",
+    "whitespace-nowrap text-[0.88rem] font-[760] text-accent",
 
   topicRail:
     "grid grid-cols-[220px_minmax(0,1fr)] items-start gap-6 my-7 mb-11 max-[860px]:grid-cols-1",
   sectionTitle:
     "m-0 text-[clamp(1.375rem,2.4vw,1.75rem)] font-bold leading-[1.4]",
-  tagPill:
-    "interaction-overlay tag inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-transparent bg-soft px-3 py-2 text-[0.875rem] font-medium leading-[1.4] text-accent-ink transition-colors duration-[160ms] hover:no-underline",
   pageSection: "scroll-mt-28",
   archive: "w-full",
   archiveIntro: "mb-7",
@@ -99,13 +91,6 @@ export const ui = {
     "sr-only",
   emptyState:
     "py-12 text-[0.95rem] text-muted",
-  articleHeader:
-    "mb-12 max-[640px]:mb-9",
-  articleTitle:
-    "mb-4 mt-0 text-[length:var(--type-article-title)] font-bold leading-[1.4] tracking-[-0.02em] text-ink break-keep wrap-anywhere text-pretty",
-
-  meta:
-    "meta m-0 flex flex-wrap items-center gap-2 text-[length:var(--type-meta)] leading-[1.6] text-muted-strong tabular-nums",
   contentPanel:
     "content content-panel w-full min-w-0",
 

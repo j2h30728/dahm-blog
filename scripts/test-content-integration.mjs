@@ -111,6 +111,12 @@ async function verifyTitBrowser(page, url) {
   await page.waitForURL('**/notes/fixture-note/');
   await settlePage(page);
   assert.equal(await page.evaluate(() => performance.timeOrigin), origin, 'TIT detail navigation should use ClientRouter');
+  const detailHeader = page.locator('main article > header');
+  assert.equal(await detailHeader.locator('time').innerText(), '2026년 11월 12일');
+  assert.equal(await detailHeader.getByRole('link', { name: '메모 목록' }).getAttribute('href'), '/notes/');
+  const detailTags = detailHeader.getByRole('navigation', { name: '메모 태그' });
+  assert.deepEqual(await detailTags.getByRole('link').allTextContents(), ['#topic-fixture', '#React, hooks', '#태그 공백 포함', `#${longTag}`]);
+  assert.equal(await detailTags.getByRole('link', { name: '#React, hooks' }).getAttribute('href'), '/tags/react-hooks/');
   assert.match(await page.locator('main').innerText(), /메모/);
   assert.equal(await page.locator('nav[aria-label="주 메뉴"] a[aria-current="page"]').getAttribute('href'), '/notes/');
   assert.match(await page.locator('.content').innerText(), /PUBLIC_NOTE_BODY_SENTINEL/);
@@ -297,6 +303,8 @@ async function verifyTaxonomyPages(page, url) {
       assert.deepEqual(await page.locator('[data-post-card] .archive-timeline-date-year').allTextContents(), ['2025', '2026', '2025', '2026']);
       assert.equal(await page.locator('[data-post-list] h2').count(), expectedOrder.length);
       assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+      const accent = theme === 'light' ? 'rgb(65, 88, 108)' : 'rgb(180, 201, 217)';
+      assert.equal(await page.locator('.category-badge').first().evaluate(badge => getComputedStyle(badge).color), accent);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await page.mouse.move(4, 90);
       await page.screenshot({ path: path.join(screenshots, `series-detail-example-${viewport.name}-${theme}.png`), animations: 'disabled' });

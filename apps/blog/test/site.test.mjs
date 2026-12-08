@@ -32,6 +32,13 @@ test('all public posts and notes have static detail pages, metadata and RSS entr
     assert.match(html, /rel="canonical"/);
     assert.match(html, /property="og:type" content="article"/);
     assert.match(html, /application\/ld\+json/);
+    const detailHeader = html.match(/<header class="detail-header">([\s\S]*?)<\/header>/)?.[1];
+    assert.ok(detailHeader, entry.href);
+    assert.ok(detailHeader.includes(`datetime="${new Date(entry.date).toISOString()}"`), entry.href);
+    const tagLabel = entry.kind === 'notes' ? '메모 태그' : '글 태그';
+    const hasTags = Boolean(entry.tags?.length);
+    assert.equal(detailHeader.includes(`aria-label="${tagLabel}"`), hasTags, entry.href);
+    assert.equal(html.split(`aria-label="${tagLabel}"`).length - 1, Number(hasTags), entry.href);
     assert.ok(sitemap.includes(escape(entry.href)), entry.href);
     assert.ok(rss.includes(escape(entry.href)), entry.href);
     await access(path.join(dist, 'og', entry.kind, `${entry.slug}.png`));

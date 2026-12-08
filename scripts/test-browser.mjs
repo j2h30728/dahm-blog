@@ -22,6 +22,7 @@ try {
   await page.waitForSelector('[data-theme-toggle]');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
   assert.deepEqual(await page.locator('nav[aria-label="주 메뉴"] a:not([data-brand])').allTextContents().then(values => values.map(v => v.trim())), ['글', '메모', '소개']);
+  assert.equal(await page.locator('.post-category-tab[aria-current="page"]').evaluate(tab => getComputedStyle(tab).borderBottomColor), 'rgb(65, 88, 108)');
   const postEntries = manifest.entries.filter(entry => entry.kind === 'posts');
   const yearFormatter = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Seoul' });
   const expectedYears = [...new Set(postEntries.map(entry => yearFormatter.format(new Date(entry.date))))].sort().reverse();
@@ -40,6 +41,11 @@ try {
   const noteCount = manifest.entries.filter(entry => entry.kind === 'notes').length;
   assert.equal(await page.locator('main h1').innerText(), '메모');
   await page.locator('[data-tit-archive]').waitFor();
+  await page.waitForFunction(() => {
+    const tab = document.querySelector('.tit-filter[aria-pressed="true"]');
+    return tab && getComputedStyle(tab).borderBottomColor === 'rgb(180, 201, 217)';
+  });
+  assert.equal(await page.locator('nav[aria-label="주 메뉴"] a[aria-current="page"]').evaluate(link => getComputedStyle(link, '::after').backgroundColor), 'rgb(180, 201, 217)');
   if (!noteCount) assert.match(await page.locator('main').innerText(), /아직 공개된 메모가 없습니다/);
   await page.locator('[data-brand]').click();
   await page.waitForURL(server.url + '/');
