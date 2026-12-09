@@ -109,9 +109,9 @@ export const ui = {
   relatedSection:
     "related mt-14 border-t border-line pt-8",
   relatedTitle: "mb-5 mt-0 text-[1.125rem] font-semibold text-muted-strong",
-  relatedGrid: "grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-x-6 gap-y-3",
+  relatedGrid: "grid grid-flow-col auto-cols-[minmax(0,1fr)] gap-x-6 max-[640px]:gap-x-4",
   relatedCard:
-    "interaction-overlay related-card -mx-3 rounded-[var(--radius-md)] px-3 py-3 text-inherit transition-colors duration-[160ms] hover:no-underline",
+    "interaction-overlay related-card -mx-3 min-w-0 rounded-[var(--radius-md)] px-3 py-3 text-inherit break-keep wrap-anywhere transition-colors duration-[160ms] hover:no-underline max-[640px]:-mx-2 max-[640px]:px-2",
   relatedKicker:
     "mb-2 block text-[0.875rem] text-muted",
   relatedMeta: "text-[0.875rem] text-muted",
